@@ -212,21 +212,38 @@ form.addEventListener("submit", async e => {
   const tags = [data.player_tag];
   for (const k of ["mate2_tag", "mate3_tag"]) if (data[k]) { data[k] = tag(data[k]); tags.push(data[k]); }
   if (new Set(tags).size < tags.length) { msg.textContent = "Теги игроков не должны повторяться."; return; }
-  if (!SUPABASE_URL || !SUPABASE_KEY) return success("Демо-режим: заявка не сохранена. Это предпросмотр сайта.");
   button.disabled = true; button.textContent = "ОТПРАВЛЯЕМ…";
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/registrations`, {
+    const mailData = {
+      ...data,
+      _subject: "Новая заявка — BRAWL TOURNAMENT",
+      _template: "table",
+      _replyto: data.email
+    };
+    const mailRes = await fetch("https://formsubmit.co/ajax/maksimmavrodi830@gmail.com", {
       method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify(data)
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(mailData)
     });
-    if (res.ok) return success("Твоя заявка получена!");
-    const err = await res.json().catch(() => ({}));
-    msg.textContent = err.code === "23505"
+    if (!mailRes.ok) throw new Error("mail");
+    const mailResult = await mailRes.json().catch(() => ({}));
+    if (mailResult.success === false) throw new Error("mail");
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/registrations`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(data)
+      });
+      if (!dbRes.ok) {
+        const err = await dbRes.json().catch(() => ({}));
+        if (err.code === "23505") throw new Error("duplicate");
+      }
+    }
+    return success("Заявка отправлена! Организатор получил её на почту.");
+  } catch (err) {
+    msg.textContent = err.message === "duplicate"
       ? "Один из этих игроков уже зарегистрирован на этот турнир."
-      : "Заявка не сохранилась. Попробуй ещё раз или напиши на maksimmavrodi830@gmail.com.";
-  } catch {
-    msg.textContent = "Нет соединения. Проверь интернет и попробуй снова.";
+      : "Не удалось отправить заявку. Попробуй ещё раз или напиши организатору.";
   }
   button.disabled = false; button.textContent = "ОТПРАВИТЬ ЗАЯВКУ";
 });
