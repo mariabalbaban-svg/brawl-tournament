@@ -544,3 +544,28 @@ b.onclick=()=>set(!m.classList.contains("open"));m.addEventListener("click",e=>{
 const url="https://mariabalbaban-svg.github.io/brawl-tournament/",out=b.nextElementSibling;out.textContent="";
 if(navigator.share){try{await navigator.share({title:"BRAWL TOURNAMENT",url});return}catch(e){if(e.name==="AbortError")return}}
 try{await navigator.clipboard.writeText(url);out.textContent="Ссылка скопирована!"}catch{out.textContent=url}})</script></body></html>
+<script>
+(() => {
+  const registration = document.querySelector('form');
+  if (!registration) return;
+  const status = document.getElementById('msg');
+  const submit = registration.querySelector('button');
+  if (submit) submit.textContent = 'ОТКРЫТЬ ПИСЬМО';
+  registration.addEventListener('submit', event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const fields = [...registration.querySelectorAll('input,select')];
+    const invalid = fields.filter(field => !check(field));
+    if (invalid.length) { status.textContent = 'Исправь отмеченные поля.'; invalid[0].focus(); return; }
+    const data = Object.fromEntries(new FormData(registration));
+    const tags = ['player_tag','mate2_tag','mate3_tag'].filter(key => data[key]).map(key => tag(data[key]));
+    if (new Set(tags).size !== tags.length) { status.textContent = 'Теги игроков не должны повторяться.'; return; }
+    const labels = {tournament:'Турнир',team_name:'Команда',first_name:'Имя',last_name:'Фамилия',country_code:'Код страны',phone:'Телефон',email:'Почта',nickname:'Ник капитана',player_tag:'Тег капитана',age:'Возраст',mate2_tag:'Тег игрока 2',mate3_tag:'Тег игрока 3'};
+    const body = Object.entries(labels).filter(([key]) => data[key]).map(([key,label]) => label + ': ' + data[key]).join('\n');
+    const link = 'mailto:maksimmavrodi830@gmail.com?subject=' + encodeURIComponent('Заявка Brawl Tournament') + '&body=' + encodeURIComponent(body);
+    status.textContent = 'В почтовом приложении нажми «Отправить». Если письмо не открылось, ';
+    const retry = document.createElement('a'); retry.href = link; retry.textContent = 'открыть письмо ещё раз'; status.append(retry);
+    window.location.href = link;
+  }, true);
+})();
+</script>
