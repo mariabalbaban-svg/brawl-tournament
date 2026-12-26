@@ -595,3 +595,30 @@ try{await navigator.clipboard.writeText(url);out.textContent="Ссылка ск�
   }, true);
 })();
 </script>
+
+<script>
+(() => {
+  const form = document.querySelector('form');
+  if (!form) return;
+  const msg = document.getElementById('msg');
+  const button = form.querySelector('button');
+  if (button) button.textContent = 'ОТКРЫТЬ В GMAIL';
+  document.addEventListener('submit', event => {
+    if (event.target !== form) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const invalid = [...form.querySelectorAll('input,select')].filter(field => !check(field));
+    if (invalid.length) { msg.textContent = 'Исправь отмеченные поля.'; invalid[0].focus(); return; }
+    const data = Object.fromEntries(new FormData(form));
+    const tags = ['player_tag','mate2_tag','mate3_tag'].filter(key => data[key]).map(key => tag(data[key]));
+    if (new Set(tags).size !== tags.length) { msg.textContent = 'Теги игроков не должны повторяться.'; return; }
+    const labels = {tournament:'Турнир',team_name:'Команда',first_name:'Имя',last_name:'Фамилия',country_code:'Код страны',phone:'Телефон',email:'Почта',nickname:'Ник капитана',player_tag:'Тег капитана',age:'Возраст',mate2_tag:'Тег игрока 2',mate3_tag:'Тег игрока 3'};
+    const body = Object.entries(labels).filter(([key]) => data[key]).map(([key,label]) => label + ': ' + data[key]).join('\n');
+    const url = new URL('https://mail.google.com/mail/');
+    url.search = new URLSearchParams({view:'cm',fs:'1',to:'maksimmavrodi830@gmail.com',su:'Заявка Brawl Tournament',body}).toString();
+    msg.textContent = 'Открой Gmail и нажми «Отправить». ';
+    const link = document.createElement('a'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Открыть письмо в Gmail'; msg.append(link);
+    link.click();
+  }, true);
+})();
+</script>
