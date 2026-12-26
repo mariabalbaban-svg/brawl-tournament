@@ -279,7 +279,7 @@ const form = document.getElementById("help"), out = document.getElementById("sms
 form.addEventListener("submit", async e => {
   e.preventDefault();
   if (!form.reportValidity()) return;
-  if (!SUPABASE_URL || !SUPABASE_KEY) { out.textContent = "Демо-режим: сообщение не отправлено."; return; }
+  if (!SUPABASE_URL || !SUPABASE_KEY) { out.textContent = "Форма обратной связи временно недоступна. Напиши организаторам напрямую."; return; }
   btn.disabled = true;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/support_messages`, {
@@ -339,14 +339,14 @@ if (live) {
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(rows => { show([...new Set(rows.map(r => r.team_name))]); $("tnote").textContent = rows.length ? "" : "Команд пока нет."; })
     .catch(() => $("tnote").textContent = "Не удалось загрузить команды.");
-} else { show(DEMO_TEAMS); $("tnote").textContent = "Демо-команды для примера."; }
+} else { show(DEMO_TEAMS); $("tnote").textContent = "Список команд пока не загружен."; }
 let voter;
 try { voter = localStorage.getItem("voter"); } catch {}
 if (!voter) { voter = crypto.randomUUID(); try { localStorage.setItem("voter", voter); } catch {} }
 document.querySelectorAll("#day [data-kind]").forEach(btn => btn.onclick = async () => {
   const out = btn.nextElementSibling, choice = $("s-" + btn.dataset.kind).value;
   if (!choice) return;
-  if (!live) { out.textContent = "Демо-режим: голос не сохранён."; return; }
+  if (!live) { out.textContent = "Голосование пока недоступно."; return; }
   btn.disabled = true;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/votes`, { method: "POST", headers, body: JSON.stringify({ kind: btn.dataset.kind, choice, voter }) });
@@ -463,7 +463,7 @@ async function predict(g, name) {
   }
   mine[g.id] = name;
   try { localStorage.setItem("picks", JSON.stringify(mine)); localStorage.setItem("nick", nick); } catch {}
-  out.textContent = live ? "Прогноз принят!" : "Демо-режим: прогноз сохранён только на этом устройстве.";
+  out.textContent = live ? "Прогноз принят!" : "Прогноз сохранён на этом устройстве.";
   draw();
 }
 $("nick").onchange = draw;
